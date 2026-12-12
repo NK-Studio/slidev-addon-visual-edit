@@ -184,36 +184,48 @@ export function toHex(color: string) {
   return m && m[4] !== '0' ? `#${m.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('')}` : null
 }
 
-/** 자료가 :root에 정의한 --slide-* 색 */
+/** 자료의 색 버튼에 보일 색: :root에 정의한 색 변수 중 글자색으로 쓰는 것과 --slide-* */
 export function deckColors(): string[] {
-  const probe = document.body.appendChild(document.createElement('i'))
-  const colors = new Set<string>()
+  const defined = new Map<string, string>()
+  const used = new Set<string>()
   const visit = (rules: CSSRuleList) => {
     for (const rule of rules) {
-      if (rule instanceof CSSStyleRule && /:root\b/.test(rule.selectorText)) {
-        for (const name of rule.style) {
-          if (!/^--slide-/.test(name))
-            continue
-          probe.style.color = ''
-          probe.style.color = rule.style.getPropertyValue(name).trim()
-          const hex = probe.style.color && toHex(getComputedStyle(probe).color)
-          if (hex)
-            colors.add(hex)
+      if (rule instanceof CSSStyleRule) {
+        for (const [, name] of rule.style.getPropertyValue('color').matchAll(/var\(\s*(--[\w-]+)/g))
+          used.add(name)
+        if (/:root\b/.test(rule.selectorText)) {
+          for (const name of rule.style) {
+            if (name.startsWith('--'))
+              defined.set(name, rule.style.getPropertyValue(name).trim())
+          }
         }
       }
-      else if (rule instanceof CSSImportRule ? rule.styleSheet : 'cssRules' in rule) {
+      const inner = rule instanceof CSSImportRule ? rule.styleSheet : 'cssRules' in rule ? rule as CSSGroupingRule : null
+      if (inner) {
         try {
-          visit(rule instanceof CSSImportRule ? rule.styleSheet!.cssRules : (rule as CSSGroupingRule).cssRules)
+          visit(inner.cssRules)
         }
         catch {} // 다른 출처의 스타일시트는 읽을 수 없다
       }
     }
   }
   for (const sheet of document.styleSheets) {
-    try {
+    // Slidev, 테마, 라이브러리의 색은 뺀다. 개발 화면에서는 Vite가 파일 경로를 적어 둔다.
+    const file = (sheet.ownerNode as HTMLElement | null)?.dataset.viteDevId
+    if (file && !file.includes('/node_modules/'))
       visit(sheet.cssRules)
-    }
-    catch {}
+  }
+
+  const colors = new Set<string>()
+  const probe = document.body.appendChild(document.createElement('i'))
+  for (const [name, value] of defined) {
+    if (!used.has(name) && !name.startsWith('--slide-'))
+      continue
+    probe.style.color = ''
+    probe.style.color = value
+    const hex = probe.style.color && toHex(getComputedStyle(probe).color)
+    if (hex)
+      colors.add(hex)
   }
   probe.remove()
   return [...new Set([...colors, '#ffffff', '#a0a0a0'])]

@@ -40,6 +40,7 @@ npm i -D slidev-addon-visual-edit
 | 편집기가 넣은 값 지우기 | 패널의 '원래대로' |
 | 실행 취소 / 다시 실행 | `Ctrl+Z` / `Ctrl+Shift+Z` |
 
+색 버튼에는 자료의 `style.css`가 `:root`에 정의한 색 변수 중 글자색(`color`)으로 쓰는 것이 나옵니다. 이름이 `--slide-`로 시작하는 색은 항상 나옵니다.
 실행 취소 기록은 화면을 새로 고치면 사라집니다.
 서버를 켠 뒤 처음 저장할 때 원본을 `.slidev/visual-edit-backup/`에 남기며, 파일마다 최근 10개를 보관합니다.
 

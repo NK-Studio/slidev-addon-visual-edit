@@ -1,6 +1,6 @@
 {
   "name": "slidev-addon-visual-edit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Slidev 개발 화면에서 글자·위치·크기·색을 고치면 slides.md에 저장하는 애드온",
   "author": "NK-Studio",
