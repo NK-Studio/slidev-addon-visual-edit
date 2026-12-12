@@ -1,0 +1,37 @@
+/* 편집 막대와 알림이 함께 쓰는 모양 */
+.ve {
+  --ve-accent: #3b9eff;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  font: 13px/1.4 system-ui, 'Malgun Gothic', sans-serif;
+  color: #eee;
+}
+.ve-bar {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #1c1c1e;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.ve-bar button {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ve-bar button:hover { background: #38383b; }
+.ve-bar button:focus-visible,
+.ve-bar input:focus-visible { outline: 2px solid var(--ve-accent); }
